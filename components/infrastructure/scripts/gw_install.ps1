@@ -202,5 +202,18 @@ else {
 
 '@
 
-iex "& { $(irm https://aka.ms/install-powershell.ps1) } -UseMSI -Quiet"
-Start-Process -FilePath "C:\Program Files\PowerShell\7\pwsh.exe" -ArgumentList "-NoExit -File C:\Packages\Plugins\full_install_script.ps1"
+$pwsh = "C:\Program Files\PowerShell\7\pwsh.exe"
+
+if (!(Test-Path $pwsh)) {
+    iex "& { $(irm https://aka.ms/install-powershell.ps1) } -UseMSI -Quiet"
+}
+
+if (!(Test-Path $pwsh)) {
+    throw "PowerShell 7 installation failed."
+}
+
+& $pwsh -NoLogo -NoProfile -NonInteractive -File C:\Packages\Plugins\full_install_script.ps1
+
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
